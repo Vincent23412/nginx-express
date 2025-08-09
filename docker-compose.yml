@@ -1,0 +1,42 @@
+version: "3"
+
+services:
+  server_1:
+    build:
+      context: ./server
+    container_name: server_1
+    expose:
+      - "3000"
+    networks:
+      - appnet
+
+  server_2:
+    build:
+      context: ./server
+    container_name: server_2
+    expose:
+      - "3000"
+    networks:
+      - appnet
+
+  nginx_proxy:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/cert:/etc/nginx/cert:ro
+      - ./server/static:/etc/nginx/html:ro
+    depends_on:
+      - server_1
+      - server_2
+
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+    
