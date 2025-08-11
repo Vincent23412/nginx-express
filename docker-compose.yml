@@ -37,6 +37,44 @@ services:
     networks:
       - appnet
 
+  nginx_exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    command:
+      - -nginx.scrape-uri=http://nginx_proxy:8080/nginx_status
+    ports:
+      - "9113:9113"         # 只給本機看也行，不想對外就拿掉這行
+    depends_on:
+      - nginx_proxy
+    networks:
+      - appnet
+
+  prometheus:
+    image: prom/prometheus:latest
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - nginx_exporter
+      - server_1
+      - server_2
+    networks:
+      - appnet
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - appnet
+
+
+
 networks:
   appnet:
     driver: bridge

@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "nginx"
+    static_configs:
+      - targets: ["nginx_exporter:9113"]
+
+  - job_name: "express"
+    static_configs:
+      - targets:
+        - "server_1:3000"
+        - "server_2:3000"
